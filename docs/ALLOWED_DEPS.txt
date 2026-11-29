@@ -12,3 +12,4 @@ pre-commit
 
 # --- planned, NOT yet approved: do not use until the human moves a line above this comment block ---
 # LLM provider SDK (human chooses the provider in task T-201)
+groq

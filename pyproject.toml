@@ -7,7 +7,9 @@ name = "devreview"
 version = "0.0.0"
 description = "AI code reviewer that backtests itself on your repo's git history"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "groq",
+]
 
 [project.scripts]
 devreview = "devreview.cli:main"
