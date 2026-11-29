@@ -1,0 +1,26 @@
+[
+  {
+    "provider": "groq",
+    "model_id": "openai/gpt-oss-20b",
+    "input_price_per_mtok": 0.075,
+    "output_price_per_mtok": 0.30,
+    "source_url": "https://console.groq.com/docs/models",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "provider": "groq",
+    "model_id": "openai/gpt-oss-120b",
+    "input_price_per_mtok": 0.15,
+    "output_price_per_mtok": 0.60,
+    "source_url": "https://console.groq.com/docs/models",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "provider": "groq",
+    "model_id": "qwen/qwen3.8-27b",
+    "input_price_per_mtok": 0.80,
+    "output_price_per_mtok": 4.00,
+    "source_url": "https://console.groq.com/docs/models",
+    "checked_on": "2026-11-29"
+  }
+]

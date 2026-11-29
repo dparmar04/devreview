@@ -53,4 +53,6 @@ You only get the skill if you can prove it. A row is DONE when its proof exists,
 - **Branch protection:** GitHub settings that physically stop pushes to `main` unless checks pass and a human approves.
 - **LLM-as-judge:** a second AI grades the first AI's work. Useless until checked against human grades.
 - **Cache (record and replay):** saving an answer so the same question later costs nothing and gives the same result.
+- **Exponential backoff:** waiting a bit longer after each failed attempt (e.g. 2s, 4s, 8s) instead of immediately bombarding a busy server.
+- **Test double / Fake:** a lightweight simulated version of a component (like `FakeLLM`) used in unit tests to make them fast, reliable, and completely offline.
 - *Coming in later phases:* **RAG** (the AI looks up relevant material and reads it before answering), **BM25** (classic keyword search), **vector search / pgvector** (search by meaning, using a database add-on), **re-ranking** (a final pass that puts the best results first), **router** (easy tasks to a cheap model, hard ones to a strong one), **LoRA** (a cheap way to adapt a small model to your task), **MCP** (a standard way to give an AI tools), **tracing** (a flight recorder for every AI call).
