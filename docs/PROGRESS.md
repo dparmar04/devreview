@@ -19,7 +19,7 @@ Tasks with (HUMAN) in the title are done and marked by the human.
 | T-106 | 1 | Audit label noise on 50 cases (HUMAN) | DONE |
 | T-201 | 2 | LLM client wrapper with a fake for tests | DONE |
 | T-202 | 2 | Findings schema and strict parsing | DONE |
-| T-203 | 2 | Scorer: match findings to ground truth | TODO |
+| T-203 | 2 | Scorer: match findings to ground truth | DONE |
 | T-204 | 2 | Metrics and saved run results | TODO |
 | T-205 | 2 | End-to-end backtest and first baseline | TODO |
 | T-301 | 3 | Response cache (record and replay) | TODO |
