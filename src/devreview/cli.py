@@ -6,9 +6,29 @@ Uses only the standard library ``argparse`` module.
 from __future__ import annotations
 
 import argparse
+import os
+from pathlib import Path
 from typing import Sequence
 
 from devreview import __version__
+from devreview.llm import DEFAULT_MODEL
+
+
+def _load_env_file_if_needed() -> None:
+    """Load GROQ_API_KEY or LLM_API_KEY from .env in cwd when not already exported."""
+    if os.getenv("GROQ_API_KEY") or os.getenv("LLM_API_KEY"):
+        return
+    env_path = Path(".env")
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key in {"GROQ_API_KEY", "LLM_API_KEY"} and key not in os.environ:
+            os.environ[key] = value.strip().strip("\"'")
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -90,10 +110,65 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Path to output markdown report (default: docs/DATASET_AUDIT.md)",
     )
 
-    # -- backtest subcommand group --
-    subparsers.add_parser(
+    # -- backtest subcommand --
+    backtest_parser = subparsers.add_parser(
         "backtest",
         help="Run and compare LLM review back-tests.",
+    )
+    backtest_parser.add_argument(
+        "dataset",
+        help="Path to dataset JSONL file",
+    )
+    backtest_parser.add_argument(
+        "--max-cost-usd",
+        type=float,
+        required=True,
+        help="Required maximum USD spending cap",
+    )
+    backtest_parser.add_argument(
+        "--max-tokens",
+        type=int,
+        required=True,
+        help="Required maximum total tokens cap (input + output)",
+    )
+    backtest_parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Maximum number of cases to evaluate",
+    )
+    backtest_parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Random seed for balanced sampling when --limit is set",
+    )
+    backtest_parser.add_argument(
+        "--model",
+        default=DEFAULT_MODEL,
+        help=f"Model ID from config/models.json (default: {DEFAULT_MODEL})",
+    )
+    backtest_parser.add_argument(
+        "--tolerance",
+        type=int,
+        default=3,
+        help="Line-matching tolerance in lines (default: 3)",
+    )
+    backtest_parser.add_argument(
+        "--runs-dir",
+        default="runs",
+        help="Directory to write run JSON snapshots (default: runs)",
+    )
+    backtest_parser.add_argument(
+        "--delay-seconds",
+        type=float,
+        default=0.0,
+        help="Optional pause between cases in seconds for rate-limited free tiers",
+    )
+    backtest_parser.add_argument(
+        "--estimate-only",
+        action="store_true",
+        help="Print token and cost estimate without calling the LLM",
     )
 
     return parser
@@ -143,6 +218,24 @@ def main(argv: Sequence[str] | None = None) -> None:
             if isinstance(action, argparse._SubParsersAction) and "dataset" in action.choices:
                 action.choices["dataset"].print_help()
                 return
+
+    if args.command == "backtest":
+        from devreview.backtest import run_backtest
+
+        _load_env_file_if_needed()
+        run_backtest(
+            dataset_path=args.dataset,
+            max_cost_usd=args.max_cost_usd,
+            max_tokens=args.max_tokens,
+            limit=args.limit,
+            seed=args.seed,
+            model=args.model,
+            tolerance=args.tolerance,
+            runs_dir=args.runs_dir,
+            delay_seconds=args.delay_seconds,
+            estimate_only=args.estimate_only,
+        )
+        return
 
 
 if __name__ == "__main__":
