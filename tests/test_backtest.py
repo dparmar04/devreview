@@ -96,6 +96,7 @@ def test_run_backtest_end_to_end_with_fake_llm(tmp_path: Path):
         max_tokens=100_000,
         limit=4,
         runs_dir=runs_dir,
+        cache_dir=tmp_path / ".cache",
         llm_client=llm,
         output=buf,
     )
@@ -128,6 +129,7 @@ def test_run_backtest_stops_cleanly_at_max_tokens(tmp_path: Path):
         max_tokens=10,  # First call uses >10 tokens; should stop before case 2
         limit=4,
         runs_dir=runs_dir,
+        cache_dir=tmp_path / ".cache",
         llm_client=llm,
         output=buf,
     )
@@ -152,6 +154,7 @@ def test_run_backtest_stops_cleanly_at_max_cost(tmp_path: Path):
         max_tokens=1_000_000,
         limit=4,
         runs_dir=runs_dir,
+        cache_dir=tmp_path / ".cache",
         llm_client=llm,
         output=buf,
     )
@@ -176,6 +179,7 @@ def test_run_backtest_estimate_only_makes_no_calls(tmp_path: Path):
         max_tokens=100_000,
         limit=4,
         runs_dir=runs_dir,
+        cache_dir=tmp_path / ".cache",
         llm_client=llm,
         estimate_only=True,
         output=buf,
@@ -215,6 +219,7 @@ def test_run_backtest_handles_parsing_error_and_continues(tmp_path: Path):
         max_cost_usd=1.0,
         max_tokens=100_000,
         runs_dir=runs_dir,
+        cache_dir=tmp_path / ".cache",
         llm_client=llm,
         output=buf,
     )
