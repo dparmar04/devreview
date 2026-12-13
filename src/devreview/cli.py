@@ -170,6 +170,16 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Print token and cost estimate without calling the LLM",
     )
+    backtest_parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Disable disk response cache (always call the LLM)",
+    )
+    backtest_parser.add_argument(
+        "--cache-dir",
+        default=".cache/devreview",
+        help="Directory for cached LLM responses (default: .cache/devreview)",
+    )
 
     return parser
 
@@ -232,6 +242,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             model=args.model,
             tolerance=args.tolerance,
             runs_dir=args.runs_dir,
+            use_cache=not args.no_cache,
+            cache_dir=args.cache_dir,
             delay_seconds=args.delay_seconds,
             estimate_only=args.estimate_only,
         )

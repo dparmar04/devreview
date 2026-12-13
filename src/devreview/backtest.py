@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from devreview import llm as live_llm
+from devreview.cache import DEFAULT_CACHE_DIR, CachedLLM, ResponseCache
 from devreview.dataset.builder import Case, read_dataset
 from devreview.llm import DEFAULT_MODEL
 from devreview.metrics import (
@@ -47,6 +48,8 @@ class BacktestSummary:
     parse_errors: int
     results: list[CaseResult]
     findings_by_case: dict[str, list[Finding]]
+    cache_hits: int = 0
+    cache_misses: int = 0
 
 
 class _TrackingLLM:
@@ -167,6 +170,8 @@ def run_backtest(
     runs_dir: Path | str = Path("runs"),
     models_path: Path | str = DEFAULT_MODELS_PATH,
     llm_client: LLMClient | None = None,
+    use_cache: bool = True,
+    cache_dir: Path | str = DEFAULT_CACHE_DIR,
     estimate_only: bool = False,
     delay_seconds: float = 0.0,
     extra_config: Mapping[str, Any] | None = None,
@@ -216,12 +221,19 @@ def run_backtest(
         )
 
     client: LLMClient = llm_client if llm_client is not None else live_llm
-    tracker = _TrackingLLM(client, model=model)
+    cached_client = CachedLLM(
+        client,
+        ResponseCache(cache_dir),
+        model=model,
+        enabled=use_cache,
+    )
+    tracker = _TrackingLLM(cached_client, model=model)
 
     results: list[CaseResult] = []
     findings_by_case: dict[str, list[Finding]] = {}
     parse_errors = 0
     stopped_reason: str | None = None
+    last_case_called_api = False
 
     for idx, case in enumerate(cases):
         current_tokens = tracker.input_tokens + tracker.output_tokens
@@ -231,15 +243,18 @@ def run_backtest(
             print(stopped_reason, file=out)
             break
 
-        if idx > 0 and delay_seconds > 0:
+        if last_case_called_api and delay_seconds > 0:
             time.sleep(delay_seconds)
 
+        prev_misses = cached_client.misses
+        cached_client.current_diff = case.diff
         try:
             findings = review_diff(case.diff, tracker)
         except ParsingError as exc:
             parse_errors += 1
             findings = []
             print(f"Warning: case {case.id} failed JSON parsing ({exc}); recorded 0 findings.", file=out)
+        last_case_called_api = cached_client.misses > prev_misses
 
         findings_by_case[case.id] = findings
         results.append(score_case(case, findings, tolerance=tolerance))
@@ -271,6 +286,9 @@ def run_backtest(
         "tolerance": tolerance,
         "max_cost_usd": max_cost_usd,
         "max_tokens": max_tokens,
+        "use_cache": use_cache,
+        "cache_hits": cached_client.hits,
+        "cache_misses": cached_client.misses,
         "parse_errors": parse_errors,
         "stopped_reason": stopped_reason,
     }
@@ -290,6 +308,10 @@ def run_backtest(
 
     print("", file=out)
     print(format_metrics_summary(metrics), file=out)
+    if use_cache:
+        print(f"Cache:             {cached_client.hits} hits / {cached_client.misses} misses", file=out)
+    else:
+        print("Cache:             disabled (--no-cache)", file=out)
     print(f"Saved run to: {run_path}", file=out)
 
     return BacktestSummary(
@@ -301,4 +323,6 @@ def run_backtest(
         parse_errors=parse_errors,
         results=results,
         findings_by_case=findings_by_case,
+        cache_hits=cached_client.hits,
+        cache_misses=cached_client.misses,
     )
