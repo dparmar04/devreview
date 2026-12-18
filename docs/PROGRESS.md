@@ -23,7 +23,7 @@ Tasks with (HUMAN) in the title are done and marked by the human.
 | T-204 | 2 | Metrics and saved run results | DONE |
 | T-205 | 2 | End-to-end backtest and first baseline | DONE |
 | T-301 | 3 | Response cache (record and replay) | DONE |
-| T-302 | 3 | Compare two runs | TODO |
+| T-302 | 3 | Compare two runs | DONE |
 | T-303 | 3 | Regression gate with thresholds | TODO |
 | T-304 | 3 | LLM judge validated against human labels | TODO |
 | T-401 | 4 | Markdown report generator | TODO |

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
 from typing import Sequence
 
@@ -181,6 +182,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Directory for cached LLM responses (default: .cache/devreview)",
     )
 
+    # -- compare subcommand --
+    compare_parser = subparsers.add_parser(
+        "compare",
+        help="Compare two saved run JSON files on the same dataset.",
+    )
+    compare_parser.add_argument("run_a", help="Baseline run JSON path")
+    compare_parser.add_argument("run_b", help="Candidate run JSON path")
+
     return parser
 
 
@@ -247,6 +256,17 @@ def main(argv: Sequence[str] | None = None) -> None:
             delay_seconds=args.delay_seconds,
             estimate_only=args.estimate_only,
         )
+        return
+
+    if args.command == "compare":
+        from devreview.compare import DatasetMismatchError, compare_runs, format_compare_report
+
+        try:
+            report = compare_runs(args.run_a, args.run_b)
+        except (DatasetMismatchError, FileNotFoundError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
+        print(format_compare_report(report))
         return
 
 
